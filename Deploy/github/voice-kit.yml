@@ -1,0 +1,83 @@
+name: Voice Kit
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Echo test dependencies
+        run: python -m pip install -r Echo/requirements.txt
+      - name: Website delegation, calendar and browser loop
+        run: python Bridge/run_delegation_tests.py
+      - name: Echo regressions and relay contracts
+        run: python Echo/run_regressions.py
+      - name: Shared fast-tool core
+        run: JARVIS_FAST_TOOLS_CONFIG=off PYTHONPATH=Shared:Bridge python -m unittest discover -s Shared/fast_tools/tests -p 'test_*.py' -q
+      - name: Local administration and profile validation
+        run: |
+          python -m unittest Admin.test_server -q
+          python -m unittest discover -s Bridge -p test_demo.py -q
+          node --check Admin/app.js
+      - name: Android proxy tests
+        run: python -m unittest discover -s Android -p 'test_*.py' -q
+      - name: Browser JavaScript syntax
+        run: node --check Bridge/web/app.js
+      - name: Deployment artifact and receipt checks
+        run: python -m unittest Deploy.test_manager Deploy.test_staging Deploy.test_production Deploy.test_website -q
+
+  deploy:
+    name: Deploy to ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    needs: offline
+    if: github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted && github.event.repository.private && vars.VOICE_DEPLOY == 'enabled'
+    runs-on: [self-hosted, macOS, voice-kit]
+    timeout-minutes: 30
+    concurrency:
+      group: voice-kit-${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install tested revision
+        env:
+          SLOT: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+          STACK: ${{ vars.VOICE_STACK }}
+          HOST: ${{ vars.VOICE_HOST }}
+        run: |
+          set -euo pipefail
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          export PATH="$(brew --prefix node@22)/bin:$(brew --prefix openssl@3)/bin:$PATH"
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
+          if [[ "$head" != "$COMMIT" ]]; then echo "Superseded push"; exit 0; fi
+          if [[ "$STACK" == full ]]; then
+            : "${HOST:?Configure VOICE_HOST for full deployments}"
+            if [[ "$BRANCH" == main ]]; then
+              python3.12 -m Deploy.production deploy --sha "$COMMIT" --host "$HOST"
+            else
+              python3.12 -m Deploy.staging deploy --branch "$BRANCH" --sha "$COMMIT" --host "$HOST"
+            fi
+          elif [[ -z "$STACK" || "$STACK" == website ]]; then
+            python3.12 -m Deploy.website install "$SLOT"
+          else
+            echo "Unknown VOICE_STACK"; exit 1
+          fi

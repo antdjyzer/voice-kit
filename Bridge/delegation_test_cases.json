@@ -1,0 +1,109 @@
+[
+  {
+    "name": "family_today",
+    "utterance": "What's on my Family calendar today?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true,
+    "expected_arguments": {
+      "view": "agenda",
+      "start": "today"
+    }
+  },
+  {
+    "name": "calendar_tomorrow",
+    "utterance": "What's on my calendar tomorrow?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true,
+    "expected_arguments": {
+      "view": "agenda",
+      "start": "tomorrow"
+    }
+  },
+  {
+    "name": "what_have_i_got_on_tomorrow",
+    "utterance": "What have I got on tomorrow?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true,
+    "expected_arguments": {
+      "view": "agenda",
+      "start": "tomorrow"
+    }
+  },
+  {
+    "name": "family_tomorrow",
+    "utterance": "What's on my Family calendar tomorrow?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true,
+    "expected_arguments": {
+      "view": "agenda",
+      "start": "tomorrow"
+    }
+  },
+  {
+    "name": "weather_tomorrow",
+    "utterance": "What's the weather tomorrow?",
+    "expected_tool": "ask_henry",
+    "expected_route": "voice_worker",
+    "voice_smoke": false
+  },
+  {
+    "name": "weather_today",
+    "utterance": "What's the weather today?",
+    "expected_tool": "ask_henry",
+    "expected_route": "voice_worker",
+    "voice_smoke": false
+  },
+  {
+    "name": "office_lights_status",
+    "utterance": "What's the status of my office lights?",
+    "expected_tool": "ask_henry",
+    "expected_route": "voice_worker",
+    "voice_smoke": false
+  },
+  {
+    "name": "family_week",
+    "utterance": "What have we got on this week?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  },
+  {
+    "name": "family_weekend",
+    "utterance": "What is on the Family calendar this weekend?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  },
+  {
+    "name": "family_next",
+    "utterance": "What is next on the Family calendar?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  },
+  {
+    "name": "family_dentist",
+    "utterance": "When is the next dentist appointment?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  },
+  {
+    "name": "family_changes",
+    "utterance": "Has anything changed this weekend?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  },
+  {
+    "name": "family_range",
+    "utterance": "What have we got on from Friday through Sunday?",
+    "expected_tool": "family_calendar",
+    "expected_route": "family_calendar",
+    "voice_smoke": true
+  }
+]

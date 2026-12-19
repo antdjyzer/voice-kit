@@ -1,0 +1,51 @@
+{
+  "profiles": {
+    "owner": [
+      "family_calendar",
+      "ask_henry"
+    ],
+    "household": [
+      "family_calendar"
+    ],
+    "guest": [
+      "family_calendar"
+    ]
+  },
+  "devices": {
+    "test-speaker": {
+      "name": "Test speaker",
+      "environment": "staging",
+      "interface": "echo",
+      "room": "Lab",
+      "profile": "owner"
+    },
+    "staging-web": {
+      "name": "Test browser",
+      "environment": "staging",
+      "interface": "browser",
+      "room": "Lab",
+      "profile": "owner"
+    },
+    "sample-speaker": {
+      "name": "Example speaker",
+      "environment": "live",
+      "interface": "echo",
+      "room": "Study",
+      "profile": "owner"
+    },
+    "sample-tablet": {
+      "name": "Example tablet",
+      "environment": "live",
+      "interface": "android",
+      "room": "Study",
+      "profile": "owner"
+    },
+    "sample-web": {
+      "name": "Shared browser",
+      "environment": "live",
+      "interface": "browser",
+      "room": "Common room",
+      "profile": "household"
+    }
+  }
+}

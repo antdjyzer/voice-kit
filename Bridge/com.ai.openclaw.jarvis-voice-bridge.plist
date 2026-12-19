@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ai.openclaw.jarvis-voice-bridge</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>__HOME__/Library/Application Support/Jarvis/Bridge/jarvis_voice_bridge.py</string>
+    <string>--host</string>
+    <string>0.0.0.0</string>
+    <string>--port</string>
+    <string>18765</string>
+    <string>--https-port</string>
+    <string>18766</string>
+    <string>--cert</string>
+    <string>__HOME__/Library/Application Support/Jarvis/Bridge/tls/server.crt</string>
+    <string>--key</string>
+    <string>__HOME__/Library/Application Support/Jarvis/Bridge/tls/server.key</string>
+    <string>--ca</string>
+    <string>__HOME__/Library/Application Support/Jarvis/Bridge/tls/ca.crt</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/Jarvis/bridge.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/Jarvis/bridge.stderr.log</string>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+</dict>
+</plist>

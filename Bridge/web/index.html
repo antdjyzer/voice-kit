@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <meta name="apple-mobile-web-app-title" content="Jarvis">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231e242b'/%3E%3Cpath d='M20 28v8m8-17v26m8-31v36m8-25v14' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <title>Jarvis</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      --bg: #faf9f6; --surface: #fff; --ink: #242628; --secondary: #6e706f; --muted: #797c7c;
+      --line: #e7e6e1; --soft: #f0efeb; --button: #242628; --button-ink: #fff;
+      --blue: #426b98; --blue-soft: #edf3f8; --green: #53846f; --red: #b74843;
+      --shadow: 0 20px 80px #252c3b12; --muted: #717574;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --bg: #181a1c; --surface: #232527; --ink: #f2f2ee; --secondary: #b0b2b3;
+      --muted: #a0a4a6; --line: #35383b; --soft: #2c2f32; --button: #ededeb; --button-ink: #202224;
+      --blue: #a6c9e9; --blue-soft: #293b4b; --green: #9dc5ac; --red: #f1a29c;
+      --shadow: 0 20px 80px #0004;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark; --bg: #181a1c; --surface: #232527; --ink: #f2f2ee; --secondary: #b0b2b3;
+        --muted: #a0a4a6; --line: #35383b; --soft: #2c2f32; --button: #ededeb; --button-ink: #202224;
+        --blue: #a6c9e9; --blue-soft: #293b4b; --green: #9dc5ac; --red: #f1a29c;
+        --shadow: 0 20px 80px #0004;
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .55; }
+    button, a, summary, input { outline-offset: 5px; }
+    :focus-visible { outline: 2px solid var(--blue); }
+    button { color: inherit; }
+    svg { width: 21px; height: 21px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .app { height: 100svh; height: 100dvh; max-width: 900px; margin: auto; display: flex; flex-direction: column; overflow: hidden; }
+    .header { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: max(12px, env(safe-area-inset-top)) 20px 12px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; }
+    .wordmark { font-size: 23px; font-weight: 600; letter-spacing: -.7px; }
+    .build-info { font-size: 12px; line-height: 1.3; color: var(--secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .icon-button { width: 48px; height: 48px; padding: 0; border: 0; background: transparent; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .icon-button:hover { background: var(--soft); }
+    main { flex: 1; min-height: 0; display: flex; }
+    .voice { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .conversation-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .conversation-panel h2 { margin: 0; padding: 14px 22px 0; font-size: 13px; color: var(--secondary); font-weight: 500; }
+    .transcript-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 20px 22px; }
+    .transcript-empty { height: 100%; display: grid; place-items: center; color: var(--secondary); font-size: 16px; }
+    .transcript-empty p { margin: 0; }
+    .message { margin-bottom: 24px; line-height: 1.6; font-size: 17px; overflow-wrap: anywhere; }
+    .message-label { display: block; font-size: 12px; color: var(--secondary); font-weight: 600; margin-bottom: 6px; }
+    .message-text { white-space: pre-wrap; }
+    .message-user { margin-left: 24px; padding: 14px 18px; background: var(--soft); border-radius: 18px; }
+    .saved-reply { padding: 16px; border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; }
+    .saved-reply h3 { margin: 0 0 8px; font-size: 12px; color: var(--secondary); }
+    #backendResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.6; }
+    .voice-dock { flex-shrink: 0; padding: 10px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+    .status-line { min-height: 28px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--secondary); text-align: center; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .voice[data-state="live"] .status-dot { background: var(--green); }
+    .controls { display: flex; align-items: stretch; gap: 12px; }
+    #mute { flex: 1; min-width: 0; height: 96px; border: 2px solid transparent; border-radius: 24px; background: var(--button); color: var(--button-ink); display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 22px; font-weight: 600; touch-action: manipulation; }
+    #mute svg { width: 32px; height: 32px; stroke-width: 2; }
+    #mute .mic-off, #mute.muted .mic-on { display: none; }
+    #mute.muted .mic-off { display: block; }
+    #mute.muted { background: var(--blue-soft); color: var(--blue); border-color: var(--blue); }
+    #talk { flex: 1; min-height: 72px; padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--line); border-radius: 22px; background: var(--button); color: var(--button-ink); font-size: 17px; font-weight: 550; touch-action: manipulation; }
+    #talk.live { flex: 0 0 88px; padding: 10px; flex-direction: column; background: var(--surface); color: var(--red); font-size: 15px; }
+    #talk .end-icon, #talk.live .start-icon { display: none; }
+    #talk.live .end-icon { display: block; }
+    #usage { display: block; text-align: center; margin-top: 10px; font-size: 11px; color: var(--secondary); font-variant-numeric: tabular-nums; }
+    @media (max-height: 450px) {
+      .header { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+      .voice-dock { padding-top: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      #mute { height: 80px; }
+      .status-line { margin-bottom: 6px; min-height: 20px; }
+      #usage { display: none; }
+    }
+    dialog { color: var(--ink); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    dialog::backdrop { background: #141b2440; backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+    .settings-dialog { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 40px); padding: 0; border-radius: 26px; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px 14px; gap: 15px; }
+    .panel-header h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.5px; }
+    .panel-header p { margin: 5px 0 0; color: var(--secondary); font-size: 12px; }
+    .panel-content { padding: 6px 28px 28px; }
+    .section-label { display: block; margin: 18px 0 12px; font-size: 13px; font-weight: 600; }
+    .theme-options { display: flex; padding: 4px; background: var(--soft); border-radius: 12px; gap: 3px; }
+    .theme-options button { flex: 1; background: transparent; border: 0; border-radius: 9px; padding: 11px 8px; font-size: 13px; color: var(--secondary); }
+    .theme-options button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px #0001; }
+    .connection-card { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 24px 0; }
+    .connection-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; }
+    .connection-title svg { width: 16px; height: 16px; color: var(--green); }
+    .small-copy { font-size: 12px; line-height: 1.65; color: var(--secondary); margin: 8px 0 0; }
+    details { border-top: 1px solid var(--line); padding: 17px 0; font-size: 13px; }
+    summary { cursor: pointer; color: var(--secondary); }
+    details label { display: block; font-size: 12px; margin-top: 14px; }
+    input { width: 100%; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--bg); color: var(--ink); font-size: 16px; }
+    .small-button, a.button { display: inline-block; margin-top: 12px; border: 0; border-radius: 10px; padding: 12px 16px; background: var(--soft); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 550; }
+    #voiceTrace { white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; max-height: 200px; font-size: 10px; line-height: 1.6; }
+    #setup { display: none; max-width: 440px; padding: 26px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+    #setup h1 { font-size: 26px; margin-top: 0; }
+    #setup p, #setup li { font-size: 14px; line-height: 1.7; color: var(--secondary); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 9h8m-8 4h5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1h2l2 4-1 2v2l1 2-2 4h-2l-2 1-1 2h-4l-1-2-2-1H5l-2-4 1-2v-2L3 9l2-4h2Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 9v3a3 3 0 0 0 5.1 2.1M9 4a3 3 0 0 1 6 1v4M5 10v2a7 7 0 0 0 11.9 5M19 10v2a7 7 0 0 1-.4 2.3M12 19v3m-3 0h6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </defs>
+</svg>
+<div class="app">
+  <header class="header">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-wave"/></svg><div class="brand-copy"><span class="wordmark">Jarvis</span><span id="buildInfo" class="build-info">Build information loading…</span></div></div>
+    <nav class="header-actions" aria-label="Voice options">
+      <button class="icon-button" id="openSettings" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section id="setup" aria-labelledby="setupTitle">
+      <h1 id="setupTitle">Secure connection required</h1>
+      <p>Your microphone needs a secure connection. Open the secure Jarvis address from your pairing link on your home network or WireGuard.</p>
+      <details><summary>Using the direct local address?</summary>
+        <p>For direct access, install the local certificate, install its profile in Settings, then enable it under General → About → Certificate Trust Settings.</p>
+        <a class="button" href="/ca.crt">Install certificate</a>
+        <a class="button" id="secureLink" href="#">Open secure voice</a>
+      </details>
+    </section>
+    <section id="voice" class="voice" data-state="idle" aria-label="Voice conversation">
+      <section class="conversation-panel" aria-labelledby="conversationTitle">
+      <h2 id="conversationTitle">Transcript</h2>
+      <div class="transcript-scroll" id="transcriptScroll" tabindex="0" role="region" aria-label="Conversation transcript">
+        <div id="transcriptEmpty" class="transcript-empty"><p>No transcript yet.</p></div>
+        <div id="transcript" role="log" aria-label="Conversation messages" aria-live="off"></div>
+        <section id="backendResultCard" class="saved-reply" hidden><h3>Latest completed request</h3><output id="backendResult" aria-label="Latest backend reply" aria-live="off"></output></section>
+      </div>
+    </section>
+      <div class="voice-dock">
+      <div class="status-line"><span class="status-dot" aria-hidden="true"></span><span id="status" role="status" aria-live="polite">Microphone off</span></div>
+      <div class="controls">
+        <button id="mute" class="icon-button" type="button" aria-label="Mute microphone" title="Mute microphone" aria-pressed="false" hidden><svg class="mic-on" aria-hidden="true"><use href="#i-mic"/></svg><svg class="mic-off" aria-hidden="true"><use href="#i-mic-off"/></svg><span id="muteLabel">Mute</span></button>
+        <button id="talk" type="button"><svg class="start-icon" aria-hidden="true"><use href="#i-wave"/></svg><svg class="end-icon" aria-hidden="true"><use href="#i-close"/></svg><span id="talkLabel">Start conversation</span></button>
+      </div>
+      <span id="usage">Est. $0.05/min · ends after 3 min idle</span>
+      </div>
+    </section>
+  </main>
+
+</div>
+<dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+  <div class="panel-header"><h2 id="settingsTitle">Settings</h2><button class="icon-button" type="button" data-close-dialog aria-label="Close settings" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="panel-content">
+    <span class="section-label" id="appearanceLabel">Appearance</span>
+    <div class="theme-options" role="group" aria-labelledby="appearanceLabel">
+      <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
+    <div class="connection-card"><div class="connection-title"><svg aria-hidden="true"><use href="#i-lock"/></svg>Your private connection</div><p class="small-copy" id="pairingState">Pair this browser using a one-time link from Henry.</p><p class="small-copy">Available on your home network or WireGuard. Voice is processed by OpenAI, with requests handled by Henry.</p></div>
+    <details id="pairingSettings"><summary>Device pairing</summary><p class="small-copy">Already have a one-time pairing link? Open it in this browser. A bridge token can also be entered below.</p><label for="token">Pairing token</label><input id="token" type="password" autocomplete="off" placeholder="Paste your token" spellcheck="false"><button class="small-button" id="save" type="button">Save on this device</button><p class="small-copy" id="pairingFeedback" role="status"></p></details>
+    <details><summary>Voice diagnostics</summary><p class="small-copy">Connection events for troubleshooting this session.</p><pre id="voiceTrace"></pre></details>
+  </div>
+</dialog>
+
+<audio id="audio" autoplay></audio>
+<script src="/app.js" defer></script>
+</body>
+</html>

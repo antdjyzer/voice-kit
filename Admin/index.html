@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jarvis · Home administration</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <svg
+          viewBox="0 0 40 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.4"
+          stroke-linecap="round"
+        >
+          <path d="M4 17v6M12 11v18M20 5v30M28 12v16M36 18v4" /></svg
+        >Jarvis
+      </div>
+      <div class="eyebrow">Administration</div>
+      <nav></nav>
+      <div class="local">
+        <span class="dot"></span>
+        <div><b>Local workspace</b><small>Source configuration</small></div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div id="crumb"></div>
+        <div class="actions">
+          <span id="state"></span><button id="undo">Discard</button
+          ><button id="save" class="primary">Review changes</button>
+        </div>
+      </header>
+      <section id="view">Opening workspace…</section>
+    </main>
+    <dialog>
+      <form id="form">
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary" id="apply">Apply</button>
+        </div>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

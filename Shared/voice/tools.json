@@ -1,0 +1,4 @@
+{
+  "family_calendar": "Read the iCloud Family calendar, including implicit questions about our plans. For today or tomorrow use agenda with start set to today or tomorrow. Also covers dates, ranges, next events, searches, overlaps and follow-ups. Current schedule only, cached up to five minutes. Read only. No edits or change history.",
+  "ask_henry": "Pass the original request to Henry for permitted tasks, files, home controls or current facts such as weather. Never handle calendar requests or bypass missing permissions."
+}

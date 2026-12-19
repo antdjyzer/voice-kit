@@ -1,0 +1,88 @@
+{
+  "cache": "/PRIVATE/PATH/fast-tools.sqlite3",
+  "scopes": [
+    "clock",
+    "agenda",
+    "school",
+    "homework",
+    "weather",
+    "home",
+    "requests"
+  ],
+  "children": [
+    "student",
+    "guest"
+  ],
+  "entities": [
+    "light.office",
+    "light.kitchen",
+    "light.living_room"
+  ],
+  "sources": {
+    "agenda": {
+      "format": "family-projection",
+      "path": "/PRIVATE/PATH/display-calendar.json"
+    },
+    "school": {
+      "format": "children",
+      "sources": {
+        "guest": {
+          "format": "command",
+          "argv": [
+            "/PRIVATE/PYTHON",
+            "-m",
+            "fast_tools.guest_source",
+            "school",
+            "--feed-url-file",
+            "/PRIVATE/edulink-url"
+          ]
+        }
+      }
+    },
+    "homework": {
+      "format": "children",
+      "sources": {
+        "student": {
+          "format": "command",
+          "argv": [
+            "/PRIVATE/PYTHON",
+            "-m",
+            "fast_tools.student_source",
+            "--workspace",
+            "/PRIVATE/STUDENT/WORKSPACE"
+          ]
+        },
+        "guest": {
+          "format": "command",
+          "argv": [
+            "/PRIVATE/PYTHON",
+            "-m",
+            "fast_tools.guest_source",
+            "homework",
+            "--sparx",
+            "/PRIVATE/sparx-result.json",
+            "--expected-student-file",
+            "/PRIVATE/guest-sparx-config.json"
+          ]
+        }
+      }
+    },
+    "home": {
+      "format": "homeassistant",
+      "url": "http://homeassistant.local:8123",
+      "token_env": "HA_TOKEN",
+      "entities": [
+        "light.office",
+        "light.kitchen",
+        "light.living_room"
+      ],
+      "subscribe": true
+    },
+    "weather": {
+      "format": "homeassistant",
+      "url": "http://homeassistant.local:8123",
+      "token_env": "HA_TOKEN",
+      "weather_entity": "weather.forecast_example"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+build/
+deps/
+sdk/
+*.apk
+*.jks
+pairing.json
