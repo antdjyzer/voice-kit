@@ -4,27 +4,47 @@ set -euo pipefail
 service="ai.openclaw.jarvis-voice-bridge"
 account="client-token"
 repo_dir="${0:A:h:h}"
+source_web="$repo_dir/Website/public"
+web_assets=(index.html app.js manifest.webmanifest)
 source_plist="$repo_dir/Bridge/com.ai.openclaw.jarvis-voice-bridge.plist"
 target_plist="$HOME/Library/LaunchAgents/com.ai.openclaw.jarvis-voice-bridge.plist"
 runtime_dir="$HOME/Library/Application Support/Jarvis/Bridge"
 tls_dir="$runtime_dir/tls"
 
+install_web_assets() {
+  local asset
+  for asset in "${web_assets[@]}"; do
+    cp "$source_web/$asset" "$runtime_dir/web/.$asset.next"
+    mv -f "$runtime_dir/web/.$asset.next" "$runtime_dir/web/$asset"
+  done
+}
+
 mode="${1:-}"
+if [[ $# -gt 1 || ( -n "$mode" && "$mode" != "--web-only" && "$mode" != "--bridge-only" ) ]]; then
+  echo "Usage: $0 [--web-only|--bridge-only]" >&2
+  exit 1
+fi
+# A standalone Bridge artifact has no website. Check full installs before changing the host.
+if [[ "$mode" != "--bridge-only" ]]; then
+  if [[ -L "$repo_dir/Website" || -L "$source_web" ]]; then
+    echo "Website assets must be inside the checkout." >&2
+    exit 1
+  fi
+  for asset in "${web_assets[@]}"; do
+    if [[ ! -f "$source_web/$asset" || -L "$source_web/$asset" ]]; then
+      echo "Missing or invalid website asset: $source_web/$asset" >&2
+      exit 1
+    fi
+  done
+fi
 if [[ "$mode" == "--web-only" ]]; then
   if [[ ! -d "$runtime_dir/web" ]]; then
     echo "Install the bridge before updating its web assets." >&2
     exit 1
   fi
-  for asset in index.html app.js manifest.webmanifest; do
-    cp "$repo_dir/Bridge/web/$asset" "$runtime_dir/web/.$asset.next"
-    mv -f "$runtime_dir/web/.$asset.next" "$runtime_dir/web/$asset"
-  done
+  install_web_assets
   echo "Jarvis web assets updated. Bridge and active sessions left running."
   exit 0
-fi
-if [[ $# -gt 1 || ( -n "$mode" && "$mode" != "--bridge-only" ) ]]; then
-  echo "Usage: $0 [--web-only|--bridge-only]" >&2
-  exit 1
 fi
 
 mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs/Jarvis" "$runtime_dir" "$tls_dir"
@@ -55,7 +75,7 @@ cp "$repo_dir/Shared/readers/calendar/requirements.lock" "$runtime_dir/readers/c
 cp "$repo_dir/Shared/fast_home.py" "$runtime_dir/fast_home.py"
 if [[ "$mode" != "--bridge-only" ]]; then
   mkdir -p "$runtime_dir/web"
-  cp -R "$repo_dir/Bridge/web/." "$runtime_dir/web/"
+  install_web_assets
 fi
 network_interface="$(/sbin/route -n get default 2>/dev/null | /usr/bin/awk '/interface:/{print $2; exit}')"
 lan_ip="$(/usr/sbin/ipconfig getifaddr "$network_interface")"

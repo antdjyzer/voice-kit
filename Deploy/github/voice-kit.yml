@@ -37,9 +37,11 @@ jobs:
       - name: Android proxy tests
         run: python -m unittest discover -s Android -p 'test_*.py' -q
       - name: Browser JavaScript syntax
-        run: node --check Bridge/web/app.js
+        run: |
+          node --check Website/public/app.js
+          node --check Website/live_voice_smoke.js
       - name: Deployment artifact and receipt checks
-        run: python -m unittest Deploy.test_manager Deploy.test_staging Deploy.test_production Deploy.test_website -q
+        run: python -m unittest discover -s Deploy -p 'test_*.py' -q
 
   deploy:
     name: Deploy to ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}

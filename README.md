@@ -11,13 +11,15 @@ python3 Bridge/demo.py
 ```
 
 1. Enter your OpenAI API key at the hidden terminal prompt, or supply it through `OPENAI_API_KEY`. Live audio goes to OpenAI and may incur charges.
-2. The [website](Bridge/web) opens automatically. If it doesn't, open the local URL printed in the terminal on the same computer.
+2. The [website](Website/) opens automatically. If it doesn't, open the local URL printed in the terminal on the same computer.
 3. In **Settings**, paste the temporary **pairing token** from the terminal and save. Keep your API key out of the browser.
 4. Start a conversation and allow microphone access. Try “Explain how a heat pump works.” Interrupt with “Can you give me the short version?”
 
 The demo binds to loopback and disables tools. It works without Home Assistant, an agent or extra hardware. Stop with Ctrl-C. Server state is temporary. Clear site storage to remove browser pairing data and use a fresh token each time you launch.
 
 **No API key yet?** The admin panel and architecture map work offline. Agents can [verify the website with a mocked session](AGENTS.md).
+
+The [Website folder](Website/) contains the [browser client](Website/public/) and its tests. [Bridge](Bridge/) serves the client and handles pairing and authenticated requests. A full installation can update the website independently of the backend.
 
 ## Set up your own private deployment
 

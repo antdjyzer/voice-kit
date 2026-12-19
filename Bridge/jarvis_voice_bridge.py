@@ -49,7 +49,11 @@ FAST_HOME = (
     else REPO_ROOT / "Shared" / "fast_home.py"
 )
 DEFAULT_LOG = Path.home() / "Library" / "Logs" / "Jarvis" / "bridge.jsonl"
-WEB_ROOT = Path(__file__).with_name("web")
+# A checkout serves Website directly. Deployments assemble the tested assets
+# beside the Bridge so that the website can be updated independently.
+WEB_ROOT = REPO_ROOT / "Website" / "public"
+if not WEB_ROOT.is_dir():
+    WEB_ROOT = Path(__file__).with_name("web")
 PAIRING_PATH = Path(__file__).with_name("web-pairing.json")
 TRACE_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
 TRACE_EVENTS = frozenset({

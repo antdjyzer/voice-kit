@@ -14,6 +14,10 @@ For the editor, run `python3 -m unittest Admin.test_server -q` then launch `pyth
 
 Next explore the offline architecture map, review Home Assistant mappings and plan the Hermes transport if needed. Android and Echo hardware are optional.
 
+## Website changes
+
+Edit the [browser client](Website/public/) and follow its [offline checks](Website/README.md#test-changes-offline). Use the default Bridge suite in a checkout to cover both components. Reserve `--bridge-only` for a standalone Bridge build. A managed website release has a separate [build and verification process](docs/DEPLOYMENT.md#website-source-and-runtime).
+
 ## Private CI and deployment
 
 For a requested installation follow [the deployment guide](docs/DEPLOYMENT.md). Confirm the adopter's GitHub identity and use a fresh clone. Create their independent private repo with Deploy/github/create.sh. Run Deploy/github/runner.sh only on their designated Mac in the new repo. Verify staging first. The active workflow is .github/workflows/voice-kit.yml in that repo. Keep certificates, keys and host settings local. Full mode requires site-specific provisioning by the local agent.
@@ -34,7 +38,9 @@ python3 -m unittest discover -s Bridge -p test_demo.py -q
 JARVIS_FAST_TOOLS_CONFIG=off PYTHONPATH=Shared:Bridge python3 -m unittest discover -s Shared/fast_tools/tests -q
 python3 -m unittest discover -s Android -q
 node --check Admin/app.js
-node --check Bridge/web/app.js
+node --check Website/public/app.js
+node --check Website/live_voice_smoke.js
+python3 -m unittest discover -s Deploy -p 'test_*.py' -q
 ```
 
 Report skipped hardware and provider tests explicitly. Never run live probes, provision devices, install services or edit Keychain as part of offline setup. For a requested live deployment, identify the target and review all host, certificate and permission mappings first. Render __HOME__ in plist templates and Echo/relay-automation.js with the target home directory outside the checkout. The bridge installer renders its own plist. Keep network admin behind authenticated private access.

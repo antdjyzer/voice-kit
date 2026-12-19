@@ -26,7 +26,7 @@ BRIDGE_TOKEN_SERVICE = 'ai.openclaw.jarvis-voice-bridge'
 BRIDGE_TOKEN_ACCOUNT = 'client-token'
 PATHS = {
     'bridge': [manager.RUNTIME / 'Bridge', Path.home() / 'Library/LaunchAgents' / (BRIDGE_LABEL + '.plist')],
-    'website': [manager.RUNTIME / 'Bridge/web'],
+    'website': [manager.RUNTIME / manager.RUNTIME_WEB],
     'owner-relay': [manager.RUNTIME / 'OwnerRelayRuntime', Path.home() / 'Library/LaunchAgents' / (RELAY_LABEL + '.plist')],
     'echo-adapter': [manager.RUNTIME / 'EchoRuntime', Path.home() / 'Library/LaunchAgents' / (ECHO_LABEL + '.plist')],
 }

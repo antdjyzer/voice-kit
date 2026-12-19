@@ -170,9 +170,7 @@ def deploy(branch: str, sha: str, host: str) -> dict:
     shutil.copytree(artifacts['owner-relay'][0] / 'source', relay_source)
     for component in ('echo-adapter', 'bridge'):
         shutil.copytree(artifacts[component][0] / 'source', source, dirs_exist_ok=True)
-    shutil.copytree(artifacts['website'][0] / 'source/Bridge/web',
-                    source / 'Bridge/web', dirs_exist_ok=True)
-    shutil.copy2(artifacts['website'][0] / 'output/build.json', source / 'Bridge/web/build.json')
+    manager.install_website(artifacts['website'][0], source / manager.RUNTIME_WEB)
     state = STAGING / 'Echo'
     state.mkdir(mode=0o700, exist_ok=True)
     token_file = state / 'adapter.token'

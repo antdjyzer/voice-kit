@@ -72,6 +72,17 @@ class ProductionTests(unittest.TestCase):
             production.deploy(SHA)
         mocks[6].assert_not_called()
 
+    def test_website_only_release_checks_new_label_without_restarting_services(self):
+        self.mocks(self.live(changed=('website',)))
+        with patch.object(production, 'stop') as stop, patch.object(production, 'start') as start, \
+             patch.object(production.manager, 'deploy_live') as deploy_live:
+            receipt = production.deploy(SHA)
+        deploy_live.assert_called_once_with('website', 'website-build')
+        production.check_services.assert_called_once_with(production.HOST, 'website-build')
+        self.assertEqual(receipt['builds']['bridge'], 'bridge-old-build')
+        stop.assert_not_called()
+        start.assert_not_called()
+
     def test_missing_keychain_access_stops_before_build(self):
         mocks = self.mocks(self.live(changed=('bridge',)))
         mocks[10].side_effect = RuntimeError('keychain unavailable')

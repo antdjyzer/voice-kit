@@ -30,6 +30,9 @@ class WebsiteTests(unittest.TestCase):
                 link = root / slot / 'current'
                 self.assertEqual(link.resolve(), root / slot / sha)
                 self.assertTrue((link / 'Bridge/demo.py').exists())
+                self.assertEqual({'public/index.html', 'public/app.js', 'public/manifest.webmanifest'},
+                                 {str(p.relative_to(link / 'Website'))
+                                  for p in (link / 'Website').rglob('*') if p.is_file()})
                 self.assertFalse((link / '.git').exists())
             with self.assertRaises(ValueError):
                 install('main', 'f' * 40, root)

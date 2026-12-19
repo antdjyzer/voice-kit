@@ -24,7 +24,7 @@ flowchart LR
 
 ## Conversation and permissions
 
-The browser sends an SDP offer to Bridge/jarvis_voice_bridge.py. The bridge authenticates the device, compiles the session and exchanges the offer with the provider. Bridge/web/app.js handles WebRTC and tool events. The long-lived API key stays on the server. Android uses Android/proxy.py and the Echo path. Echo/adapter.py handles streaming audio for an external controller.
+The browser sends an SDP offer to Bridge/jarvis_voice_bridge.py. The bridge authenticates the device, compiles the session and exchanges the offer with the provider. [Website/public/app.js](../../Website/public/app.js) handles WebRTC and tool events. The [website](../../Website/) and [Bridge](../../Bridge/) can be released independently on a full installation. The long-lived API key stays on the server. Android uses Android/proxy.py and the Echo path. Echo/adapter.py handles streaming audio for an external controller.
 
 Shared/voice/access.py resolves a credential to a device, environment and profile. A browser-supplied client ID cannot establish identity. The shared credential uses household permissions. Only the owner profile with ask_henry enabled may delegate. A paired device grants its capabilities to anyone speaking nearby. Admin/server.py writes policy files locally. Restart services to reload them.
 

@@ -12,6 +12,7 @@ import sys
 
 BRIDGE = Path(__file__).resolve().parent
 ROOT = BRIDGE.parent
+WEBSITE = ROOT / "Website"
 RUNTIME = Path.home() / "Library/Application Support/Jarvis/Bridge"
 
 
@@ -22,7 +23,8 @@ def check_deployment() -> None:
         (BRIDGE / "jarvis_voice_bridge.py", RUNTIME / "jarvis_voice_bridge.py"),
         *((p, RUNTIME / p.relative_to(ROOT / "Shared")) for p in (ROOT / "Shared/voice").rglob("*")
           if p.suffix in {".py", ".json", ".md"} and p.name != "README.md"),
-        (BRIDGE / "web/app.js", RUNTIME / "web/app.js"),
+        *((WEBSITE / "public" / name, RUNTIME / "web" / name)
+          for name in ("index.html", "app.js", "manifest.webmanifest")),
         (ROOT / "Shared/calendar_today.py", RUNTIME / "calendar_today.py"),
         *tuple((source, RUNTIME / source.relative_to(ROOT / "Shared"))
                for source in (ROOT / "Shared/readers/calendar").iterdir() if source.is_file()),
@@ -45,7 +47,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--provider", action="store_true", help="Real Responses model choice, no tool execution")
     parser.add_argument("--repeat", type=int, default=1, help="Provider repeats, 1–10")
-    parser.add_argument("--voice", action="store_true", help="Real website/WebRTC read-only voice smoke")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--voice", action="store_true", help="Real website/WebRTC read-only voice smoke")
+    scope.add_argument("--bridge-only", action="store_true", help="Test a standalone Bridge artifact without Website")
     parser.add_argument("--case", help="Named case for --provider or --voice")
     args = parser.parse_args()
     if args.case and not (args.provider or args.voice):
@@ -56,8 +60,9 @@ def main() -> int:
     gates = [
         ("bridge, calendar, ledger and trace", [sys.executable, "-m", "unittest", "discover", "-s", "Bridge", "-p", "test_*.py", "-q"], ROOT),
         ("Family cache and date rules", [sys.executable, "-m", "unittest", "discover", "-s", "Shared", "-p", "test_*.py", "-q"], ROOT),
-        ("browser Responses event loop", ["node", "test_web_responses.js"], BRIDGE),
     ]
+    if not args.bridge_only:
+        gates.append(("browser Responses event loop", ["node", "test_web_responses.js"], WEBSITE))
     if args.provider:
         command = [sys.executable, "probe_model_choice.py", "--repeat", str(args.repeat)]
         if args.case:
@@ -69,7 +74,7 @@ def main() -> int:
         except RuntimeError as error:
             print(f"[deployed source: FAIL] {error}", file=sys.stderr)
             return 1
-        gates.append(("real website voice and tool", ["node", "live_voice_smoke.js", args.case or "family_today"], BRIDGE))
+        gates.append(("real website voice and tool", ["node", "live_voice_smoke.js", args.case or "family_today"], WEBSITE))
 
     results = [(label, gate(label, command, cwd)) for label, command, cwd in gates]
     print("\n" + " | ".join(f"{name}: {'PASS' if ok else 'FAIL'}" for name, ok in results))

@@ -1,6 +1,7 @@
 """Checks for dirty-source capture, immutable staging and live gates."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -64,24 +65,37 @@ class ArtifactTests(unittest.TestCase):
             manager.deploy_live('sample', build_id)
 
     def test_website_installs_captured_files_and_reports_drift(self):
-        web = self.repo / 'Bridge/web'
+        web = self.repo / 'Website/public'
         web.mkdir(parents=True)
         (web / 'index.html').write_text('new page')
-        self.spec['website'] = {'repo': self.repo, 'inputs': [('Bridge/web', {'.html'})]}
+        for name in ('public/app.js', 'public/manifest.webmanifest', 'test_web_responses.js'):
+            shutil.copyfile(manager.REPO / 'Website' / name, self.repo / 'Website' / name)
+        (web / 'unrelated.js').write_text('never package')
+        (self.repo / 'Website/live_voice_smoke.js').write_text('never package')
+        self.spec['website'] = manager.component_specs(self.repo, None)['website']
         runtime = self.root / 'runtime'
         installed = runtime / 'Bridge/web'
         installed.mkdir(parents=True)
         (installed / 'index.html').write_text('old page')
+        (installed / 'obsolete.js').write_text('old script')
         pairing = runtime / 'Bridge/web-pairing.json'
         pairing.write_text('private pairing stays here')
         with patch.object(manager, 'RUNTIME', runtime):
             artifact = manager.build('website')
-            build_id = json.loads((artifact / 'manifest.json').read_text())['build_id']
+            manifest = json.loads((artifact / 'manifest.json').read_text())
+            self.assertEqual({'Website/public/index.html', 'Website/public/app.js',
+                              'Website/public/manifest.webmanifest', 'Website/test_web_responses.js'},
+                             set(manifest['source_files']))
+            build_id = manifest['build_id']
             build_info = json.loads((artifact / 'output/build.json').read_text())
             self.assertEqual(build_id, build_info['build_id'])
-            manager.write_json(self.store / 'test-results/website' / f'{build_id}.json',
-                               {'build_id': build_id})
+            (web / 'app.js').write_text('edited after capture')
+            manager.test_build('website', build_id)
             receipt = manager.deploy_live('website', build_id)
+            self.assertEqual({'index.html', 'app.js', 'manifest.webmanifest', 'build.json'},
+                             {p.name for p in installed.iterdir()})
+            self.assertEqual((artifact / 'source/Website/public/app.js').read_bytes(),
+                             (installed / 'app.js').read_bytes())
             self.assertEqual('new page', (installed / 'index.html').read_text())
             self.assertEqual(build_id, json.loads((installed / 'build.json').read_text())['build_id'])
             self.assertEqual('private pairing stays here', pairing.read_text())
@@ -93,7 +107,62 @@ class ArtifactTests(unittest.TestCase):
                              manager.status()[-1]['live']['drifted_files'])
             rolled_back = manager.rollback('website')
             self.assertEqual('old page', (installed / 'index.html').read_text())
+            self.assertEqual('old script', (installed / 'obsolete.js').read_text())
             self.assertEqual('rolled-back-untracked', rolled_back['state'])
+            manager.deploy_live('website', build_id)
+            self.assertEqual('new page', (installed / 'index.html').read_text())
+            self.assertEqual('private pairing stays here', pairing.read_text())
+
+    def test_older_website_builds_can_still_be_tested_and_installed(self):
+        web = self.repo / 'Bridge/web'
+        web.mkdir(parents=True)
+        for name in ('index.html', 'app.js', 'manifest.webmanifest'):
+            (web / name).write_text('// previous website')
+        (self.repo / 'Bridge/test_web_responses.js').write_text('require("./web/app.js")')
+        self.spec['website'] = {'repo': self.repo, 'inputs': [('Bridge', {'.js', '.html', '.webmanifest'})]}
+        artifact = manager.build('website')
+        manager.test_build('website', artifact.name)
+        destination = self.root / 'preview/Bridge/web'
+        manager.install_website(artifact, destination)
+        self.assertEqual('// previous website', (destination / 'app.js').read_text())
+        self.assertEqual(artifact.name, json.loads((destination / 'build.json').read_text())['build_id'])
+
+    def test_website_inputs_are_separate_from_server_builds(self):
+        specs = manager.component_specs(manager.REPO, None)
+        with patch.object(manager, 'COMPONENTS', specs):
+            for component in ('bridge', 'echo-adapter'):
+                self.assertFalse(any(manager.REPO / 'Website' in path.parents
+                                     for path in manager.source_files(component)))
+
+    def test_incomplete_website_cannot_be_built(self):
+        web = self.repo / 'Website/public'
+        web.mkdir(parents=True)
+        (web / 'index.html').touch()
+        (web / 'app.js').touch()
+        (web.parent / 'test_web_responses.js').touch()
+        self.spec['website'] = manager.component_specs(self.repo, None)['website']
+        with self.assertRaisesRegex(ValueError, 'manifest.webmanifest'):
+            manager.build('website')
+        (web / 'manifest.webmanifest').symlink_to(self.repo / 'web/secret.txt')
+        with self.assertRaisesRegex(ValueError, 'regular source file'):
+            manager.build('website')
+        (web / 'manifest.webmanifest').unlink()
+        (web / 'manifest.webmanifest').touch()
+        web.rename(self.root / 'external')
+        web.symlink_to(self.root / 'external', target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'regular source file'):
+            manager.build('website')
+
+    def test_bridge_and_echo_exclude_local_pairing_and_build_metadata(self):
+        bridge = self.repo / 'Bridge'
+        (bridge / 'web').mkdir(parents=True)
+        for name in ('web-pairing.json', 'web/build.json', 'delegation_test_cases.json'):
+            (bridge / name).write_text('{}')
+        specs = manager.component_specs(self.repo, None)
+        for component in ('bridge', 'echo-adapter'):
+            inputs = [entry for entry in specs[component]['inputs'] if entry[0].startswith('Bridge')]
+            self.spec[component] = {'repo': self.repo, 'inputs': inputs}
+            self.assertEqual([bridge / 'delegation_test_cases.json'], manager.source_files(component))
 
     def test_family_publisher_first_install_can_be_rolled_back(self):
         shared = self.repo / 'Shared'

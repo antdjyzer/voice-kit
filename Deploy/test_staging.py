@@ -78,9 +78,12 @@ class StagingTests(unittest.TestCase):
                     'source_commit': 'a' * 40, 'source_dirty': False,
                     'build_id': component + '-build'}))
                 if component == 'website':
-                    web = artifact / 'source/Bridge/web'
+                    web = artifact / 'source/Website/public'
                     web.mkdir(parents=True)
                     (web / 'index.html').write_text('staging website')
+                    (web / 'app.js').write_text('staging script')
+                    (web / 'manifest.webmanifest').write_text('{}')
+                    (web.parent / 'test_web_responses.js').write_text('never serve')
                     (artifact / 'output').mkdir()
                     (artifact / 'output/build.json').write_text(json.dumps({
                         'build_id': 'website-build'}))
@@ -117,6 +120,12 @@ class StagingTests(unittest.TestCase):
                 self.assertEqual(receipt['builds']['owner-relay'], 'owner-relay-build')
                 release = root / 'staging/releases' / ('a' * 40) / 'source'
                 self.assertEqual('staging website', (release / 'Bridge/web/index.html').read_text())
+                self.assertEqual('staging script', (release / 'Bridge/web/app.js').read_text())
+                self.assertEqual({'index.html', 'app.js', 'manifest.webmanifest', 'build.json'},
+                                 {p.name for p in (release / 'Bridge/web').iterdir()})
+                self.assertEqual(receipt['builds']['website'],
+                                 json.loads((release / 'Bridge/web/build.json').read_text())['build_id'])
+                self.assertFalse((production / 'Bridge/web').exists())
                 self.assertEqual('staging Echo', (release / 'Echo/adapter.py').read_text())
                 self.assertFalse((orphan / 'failed-install').exists())
                 self.assertEqual('controller-token', (root / 'staging/Echo/adapter.token').read_text())

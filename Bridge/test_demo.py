@@ -3,6 +3,7 @@ import tempfile
 import threading
 import unittest
 from http.client import HTTPConnection
+from pathlib import Path
 from unittest.mock import patch
 import demo
 
@@ -14,6 +15,19 @@ class LocalDemo(unittest.TestCase):
             thread.start()
             try:
                 client = HTTPConnection(*server.server_address, timeout=3)
+                public = Path(__file__).resolve().parents[1] / 'Website/public'
+                if public.is_dir():  # Standalone Bridge builds ship without the browser client.
+                    for route in ('/', '/index.html', '/app.js', '/manifest.webmanifest'):
+                        client.request('GET', route)
+                        response = client.getresponse()
+                        self.assertEqual(response.status, 200, route)
+                        self.assertEqual(response.read(), (public / (route[1:] or 'index.html')).read_bytes())
+                for route in ('/live_voice_smoke.js', '/test_web_responses.js', '/web-pairing.json'):
+                    client.request('GET', route)
+                    response = client.getresponse()
+                    response.read()
+                    self.assertEqual(response.status, 404, route)
+
                 def call(path, token=''):
                     client.request('POST', path, '{"sdp":"offer"}',
                                    {'Authorization': 'Bearer ' + token})

@@ -70,7 +70,7 @@ const context = vm.createContext({
   setTimeout: (callback, _delay) => setTimeout(callback, 0),
   clearTimeout, setInterval, clearInterval, console,
 });
-vm.runInContext(fs.readFileSync(path.join(__dirname, "web/app.js"), "utf8"), context);
+vm.runInContext(fs.readFileSync(path.join(__dirname, "public/app.js"), "utf8"), context);
 context.globalSent = sent;
 vm.runInContext(`
   voiceSessionId = "session-1";

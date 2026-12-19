@@ -7,7 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const {spawn, spawnSync, execFileSync} = require("node:child_process");
 
-const bridgeDir = __dirname;
+const bridgeDir = path.join(__dirname, "..", "Bridge");
 const chromeBinary = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const cases = JSON.parse(fs.readFileSync(path.join(bridgeDir, "delegation_test_cases.json"), "utf8"));
 const name = process.argv[2] || "family_today";

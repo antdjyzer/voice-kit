@@ -235,13 +235,14 @@ do
 done
 ```
 
-For the optional generated speech checks, verify the [staging commit](architecture-app/context.md)
-and wait for idle audio. These use shared Household credentials, a real
+For the optional generated speech checks, verify the [full staging installation](DEPLOYMENT.md#website-source-and-runtime)
+and configure the [browser test](../Website/live_voice_smoke.js) with its private
+staging origin. Wait for idle audio. These use shared Household credentials, a real
 provider, the current London clock and the actual Family calendar. Keep
 fictional events out of that calendar. The tests cover the browser and
 adapter. Physical playback requires a separate listening check.
 
 ```sh
-node Bridge/live_voice_smoke.js family_weekend --staging
+node Website/live_voice_smoke.js family_weekend --staging
 python3 Echo/live_voice_smoke.py --case family_weekend --staging
 ```

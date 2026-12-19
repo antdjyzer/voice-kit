@@ -8,6 +8,8 @@ import re
 import subprocess
 import tempfile
 
+from .components import WEBSITE_ASSETS, WEBSITE_PUBLIC
+
 ROOT = Path.home() / 'Library/Application Support/VoiceKit'
 
 
@@ -42,12 +44,15 @@ def install(branch, sha, root=ROOT):
     with tempfile.TemporaryDirectory(dir=slot) as temp:
         archive = Path(temp) / 'source.tar'
         subprocess.run(['git', 'archive', '--output', archive, sha,
-                        'Bridge', 'Shared', 'Admin', 'Jarvis Admin.command'], check=True)
+                        'Bridge', 'Shared', 'Admin', 'Jarvis Admin.command',
+                        *(f'{WEBSITE_PUBLIC}/{name}' for name in WEBSITE_ASSETS)], check=True)
         release = Path(temp) / 'release'
         release.mkdir()
         subprocess.run(['tar', '-xf', archive, '-C', release], check=True)
-        if not (release / 'Bridge/web/index.html').is_file():
-            raise ValueError('Missing website')
+        for name in WEBSITE_ASSETS:
+            asset = release / WEBSITE_PUBLIC / name
+            if asset.is_symlink() or not asset.is_file():
+                raise ValueError(f'Missing or invalid website asset: {name}')
         subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover',
                         '-s', 'Bridge', '-p', 'test_demo.py', '-q'], cwd=release, check=True)
         dest = slot / sha

@@ -44,6 +44,8 @@ Android/deps/
 *.kdbx
 
 # Local deployment evidence, reader credentials and signing material
+/Bridge/web/
+/Website/public/build.json
 /docs/status.json
 credentials/
 icloud-username

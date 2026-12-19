@@ -29,7 +29,7 @@ Use the [Python 3.12 environment](../AGENTS.md) from the repository root.
 PYTHONPATH=Shared python3 -m fast_tools.demo  # all eight tools, synthetic data, temp DB, no devices
 python3 Bridge/run_delegation_tests.py
 python3 Echo/run_regressions.py              # install Echo/requirements.txt first
-node --check Bridge/web/app.js
+node --check Website/public/app.js
 ```
 
 `./Shared/fast_tools/test-fast-tools.sh` forces production configuration off. Tests use temporary

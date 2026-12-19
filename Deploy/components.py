@@ -4,14 +4,19 @@ Directory entries include newly created files with the listed suffixes. A
 single-file entry uses ``None``. Runtime state and credentials are absent.
 """
 
+WEBSITE_PUBLIC = 'Website/public'
+# Match the files Bridge serves. Tests and local browser settings stay private.
+WEBSITE_ASSETS = ('index.html', 'app.js', 'manifest.webmanifest')
+
 
 def component_specs(repo, echomuse):
     return {
         'website': {'repo': repo, 'inputs': [
-            ('Bridge/web', {'.html', '.js', '.webmanifest', '.css', '.svg', '.png', '.ico'}),
-            ('Bridge/test_web_responses.js', None)]},
+            *[(f'{WEBSITE_PUBLIC}/{name}', None) for name in WEBSITE_ASSETS],
+            ('Website/test_web_responses.js', None)]},
         'bridge': {'repo': repo, 'inputs': [
-            ('Bridge', {'.py', '.js', '.json', '.sh', '.plist'}),
+            ('Bridge', {'.py', '.sh', '.plist'}),
+            ('Bridge/delegation_test_cases.json', None),
             ('Shared/calendar_today.py', None), ('Shared/test_calendar_today.py', None),
             ('Shared/readers/calendar', {'.py', '.lock'}),
             ('Shared/voice', {'.py', '.json', '.md'}), ('Shared/fast_home.py', None)]},
@@ -22,7 +27,8 @@ def component_specs(repo, echomuse):
             ('Shared/calendar_today.py', None),
             ('Shared/readers/calendar', {'.py', '.lock'})]},
         'echo-adapter': {'repo': repo, 'inputs': [
-            ('Echo', {'.py', '.js', '.mjs', '.txt'}), ('Bridge', {'.py', '.json'}),
+            ('Echo', {'.py', '.js', '.mjs', '.txt'}), ('Bridge', {'.py'}),
+            ('Bridge/delegation_test_cases.json', None),
             ('Shared', {'.py', '.ts', '.lock', '.txt'}),
             ('Shared/voice', {'.md', '.json'})]},
         'owner-relay': {'repo': repo, 'inputs': [

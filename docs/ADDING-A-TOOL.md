@@ -109,7 +109,7 @@ flowchart LR
   R --> O[Owner relay and OpenClaw Henry]
 ```
 
-An optional embedding portal uses the same `Bridge/web/` code and Bridge
+An optional embedding portal uses the same [browser client](../Website/public/) and Bridge
 API as the direct website. Test iframe permissions, secure context,
 microphone access, pairing and browser storage in the host portal. If a
 separate calendar widget uses `family-publisher`, check that snapshot
@@ -298,7 +298,7 @@ private copy.
    Family a strict empty object today. Select the new schema explicitly,
    require every field and reject extra properties. Preserve the empty
    `ask_henry` arguments. It takes the original request from the transcript.
-3. **Website and embed.** In [`responsesTool`](../Bridge/web/app.js), handle
+3. **Website and embed.** In [`responsesTool`](../Website/public/app.js), handle
    the name, argument guard, authenticated request, result and error message.
    Today only Family accepts non-empty arguments and other errors refer
    to Henry. Register the path in [`TOOL_ROUTES`](../Bridge/jarvis_voice_bridge.py)
@@ -387,9 +387,9 @@ missing browser branch or a tool advertised to the wrong device.
 | Policy and editor | [Profiles](../Bridge/test_voice_profiles.py), [device access](../Bridge/test_device_access.py), [Admin](../Admin/test_server.py) | Update the fixture's complete catalog. Compare allowed, disabled and empty profiles on both surfaces, including preview and save. Shared tokens resolve to Household. A forged `client_id` cannot grant access or change result ownership. |
 | Session payload | [Bridge](../Bridge/test_bridge.py), [session HTTP](../Bridge/test_session_http.py), [Echo](../Echo/test_responses_delegation.py) | Check the exact enabled names, descriptions, guidance and strict schema. Both suites assume only Family takes arguments. Extend those assertions for a new schema. An empty allowlist omits delegation. |
 | HTTP and handler | [Calendar HTTP](../Bridge/test_calendar_http.py), [preview](../Bridge/test_preview_mode.py), [Echo dispatch](../Echo/test_responses_delegation.py) | Reject a bad token, wrong origin, disabled tool and injected scope. Check full arguments, result status and a failed source. No fallback job on a denied or failed Family read. Preview must block actions. |
-| Responses events | [Browser replay](../Bridge/test_web_responses.js) and [Echo replay](../Echo/test_responses_delegation.py) | Replay `response.created` → `response.output_item.done` → `response.completed`. Duplicate the completion. Expect one dispatch and one `function_call_output` per `call_id`, then one `response.create` after all outputs. Test late events after disconnect. |
+| Responses events | [Browser replay](../Website/test_web_responses.js) and [Echo replay](../Echo/test_responses_delegation.py) | Replay `response.created` → `response.output_item.done` → `response.completed`. Duplicate the completion. Expect one dispatch and one `function_call_output` per `call_id`, then one `response.create` after all outputs. Test late events after disconnect. |
 | Routing and admission | [Routing](../Echo/test_routing.py), [admission](../Echo/test_admission.py), [home commands](../Bridge/test_henry_admission.py) | Conversation and status checks create no new job. A mixed read/write never runs as a read. A duplicate delivery differs from an intentional later request. Exercise conflicting reuse, concurrent retries and restart with a fake executor. |
-| Delivery and recovery | [Browser replay](../Bridge/test_web_responses.js), [Echo lifecycle](../Echo/test_completion_lifecycle.py), [receipts](../Echo/test_voice_receipts.py) | Check quiet pending receipts, interruption, reconnect, one verified result and acknowledgement. An uncertain timeout must never cause redispatch. |
+| Delivery and recovery | [Browser replay](../Website/test_web_responses.js), [Echo lifecycle](../Echo/test_completion_lifecycle.py), [receipts](../Echo/test_voice_receipts.py) | Check quiet pending receipts, interruption, reconnect, one verified result and acknowledgement. An uncertain timeout must never cause redispatch. |
 | Trace | [Bridge](../Bridge/test_voice_trace.py) and [Echo](../Echo/test_echo_voice_trace.py) | Fail on missing or mismatched IDs, duplicate output or false completion. Check metadata for leaked arguments, event details, transcripts and secrets. |
 | Tablet transport | [Android proxy](../Android/test_proxy.py) | Check unpaired access and failed adapter connections. Add APK tests for app or device changes. |
 
@@ -468,12 +468,12 @@ for installed tool checks.
    speech, the real provider and the installed Family calendar. Both use
    shared Household credentials by default. Verify paired owner access
    separately. First configure the staging URL in your private copy of
-   [the browser smoke test](../Bridge/live_voice_smoke.js). Its example
+   [the browser smoke test](../Website/live_voice_smoke.js). Its example
    address is reserved for documentation. Review the
    [browser prerequisites](../Bridge/TESTING.md#spoken-website-path).
 
    ```sh
-   node Bridge/live_voice_smoke.js what_have_i_got_on_tomorrow --staging
+   node Website/live_voice_smoke.js what_have_i_got_on_tomorrow --staging
    python3 Echo/live_voice_smoke.py --case what_have_i_got_on_tomorrow --staging
    ```
 
