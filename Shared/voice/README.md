@@ -11,7 +11,7 @@ It cannot deploy or read conversations. Stop the server with Ctrl-C.
 - `models.json` sets the voice and model defaults.
 - `prompts/jarvis.md` gives GPT Live the common voice instructions. The
   `{{capabilities}}` slot lists only authorised tools. Use plain-language
-  delegation instructions for GPT Live 1.1. The selected profile adds one short file from `prompts/profiles/`.
+  delegation instructions for GPT Live 1.2. The selected profile adds one short file from `prompts/profiles/`.
 - `tools.json` supplies one description per existing function. Jarvis gets
   the enabled descriptions. Luna gets the same descriptions in its function
   schemas and uses `prompts/luna.md` to select a function. With no tools
